@@ -25,8 +25,20 @@ RUN curl -fsSL https://deb.nodesource.com/setup_22.x | bash - \
 # Install Prettier globally
 RUN npm install -g prettier
 
+# Install powershell and dotnet 10
+RUN wget https://packages.microsoft.com/config/debian/13/packages-microsoft-prod.deb -O packages-microsoft-prod.deb \
+    && dpkg -i packages-microsoft-prod.deb \
+    && rm packages-microsoft-prod.deb \
+    && apt-get update \
+    && apt-get install -y powershell \
+    && apt-get install -y dotnet-sdk-10.0 \
+    && rm -rf /var/lib/apt/lists/*
+
+# Install dotnet-ef tooling
+RUN dotnet tool install --global dotnet-ef
+
 # Install OpenCode
-RUN curl -fsSL https://opencode.ai/install | bash
+RUN curl -fsSL https://opencode.ai/v2/install | bash
 ENV PATH="/root/.opencode/bin:$PATH"
 
 # Pre-pull Serena via uvx to reduce container start-up time
@@ -54,6 +66,9 @@ RUN echo "Checking installations..." \
     && (python --version > /dev/null 2>&1 && echo "✓ python installed" || echo "✗ python not installed") \
     && (uv --version > /dev/null 2>&1 && echo "✓ uv installed" || echo "✗ uv not installed") \
     && (prettier --version > /dev/null 2>&1 && echo "✓ prettier installed" || echo "✗ prettier not installed") \
+    && (pwsh -v > /dev/null 2>&1 && echo "✓ powershell installed" || echo "✗ powershell not installed") \
+    && (dotnet --list-sdks > /dev/null 2>&1 && echo "✓ dotnet installed" || echo "✗ dotnet not installed") \
+    && (dotnet ef --version > /dev/null 2>&1 && echo "✓ dotnet ef installed" || echo "✗ dotnet ef not installed") \
     && (opencode --version > /dev/null 2>&1 && echo "✓ opencode installed" || echo "✗ opencode not installed")
 
 # Keep container running
