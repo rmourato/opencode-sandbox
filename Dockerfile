@@ -25,16 +25,17 @@ RUN curl -fsSL https://deb.nodesource.com/setup_22.x | bash - \
 # Install Prettier globally
 RUN npm install -g prettier
 
-# Install powershell and dotnet 10
+# Install powershell and dotnet 11
 RUN wget https://packages.microsoft.com/config/debian/13/packages-microsoft-prod.deb -O packages-microsoft-prod.deb \
     && dpkg -i packages-microsoft-prod.deb \
     && rm packages-microsoft-prod.deb \
     && apt-get update \
     && apt-get install -y powershell \
-    && apt-get install -y dotnet-sdk-10.0 \
+    && apt-get install -y dotnet-sdk-11.0 \
     && rm -rf /var/lib/apt/lists/*
 
 # Install dotnet-ef tooling
+ENV PATH="${PATH}:/root/.dotnet/tools"
 RUN dotnet tool install --global dotnet-ef
 
 # Install OpenCode
